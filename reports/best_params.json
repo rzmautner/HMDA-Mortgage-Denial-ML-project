@@ -1,0 +1,13 @@
+{
+  "logistic": {
+    "model__C": 0.1
+  },
+  "lightgbm": {
+    "model__reg_lambda": 0,
+    "model__num_leaves": 127,
+    "model__n_estimators": 600,
+    "model__min_child_samples": 20,
+    "model__learning_rate": 0.03,
+    "model__colsample_bytree": 0.4
+  }
+}
