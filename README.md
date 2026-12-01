@@ -1,4 +1,5 @@
 # ML Group Project
+Predicting mortgage denials from nationwide HMDA data (2024–2025). **For the dataset, results, literature review and conclusions, see [final_report.md](final_report.md).** The rest of this file is setup instructions.
 
 ## Setup
 
