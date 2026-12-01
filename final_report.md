@@ -1,7 +1,7 @@
-## Project Report & Conclusion: Predicting Mortgage Denials from HMDA Data
-# Team: Ryan Cohen, Rafael Mautner, Henry Olsen
+# Project Report & Conclusion: Predicting Mortgage Denials from HMDA Data
+## Team: Ryan Cohen, Rafael Mautner, Henry Olsen
 
-# Dataset and why we chose it:
+### Dataset and why we chose it:
 We use the HMDA loan-level snapshot files published by the FFIEC/CFPB for 2024 and 2025, nationwide: about 22.5 million applications and roughly 100 columns after filtering to action codes 1–5.
 
 We chose it for three reasons:
