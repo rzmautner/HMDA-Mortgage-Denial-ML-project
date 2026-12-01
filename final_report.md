@@ -2,7 +2,7 @@
 ## Team: Ryan Cohen, Rafael Mautner, Henry Olsen
 
 ### Dataset and why we chose it:
-We use the HMDA loan-level snapshot files published by the FFIEC/CFPB for 2024 and 2025, nationwide: about 22.5 million applications and roughly 100 columns after filtering to action codes 1–5.
+We use the [HMDA loan-level snapshot files](https://ffiec.cfpb.gov/data-publication/snapshot-national-loan-level-dataset) published by the FFIEC/CFPB for 2024 and 2025, nationwide: about 22.5 million applications and roughly 100 columns after filtering to action codes 1–5.
 
 We chose it for three reasons:
 - It is the largest public loan-level credit dataset in the US, so it is big enough for a fair comparison of linear models, gradient-boosted trees and tabular deep learning.
@@ -30,7 +30,7 @@ We also derived additional features from these inputs, including log income, the
 
 We train on 2024 applications and evaluate on 2025 applications, rather than randomly splitting the pooled data. This temporal holdout is a stricter test and better reflects practical use, in which a model built on one year's data is applied to the following year's applicants. It also allows us to assess robustness to changing conditions: the denial rate, for example, declined from 24.3% in 2024 to 22.6% in 2025.
 
-## Results (2025 test set, 468k applications)
+### Results (2025 test set, 468k applications)
 
 | Model | ROC-AUC | PR-AUC | Precision | Recall | F1 | Brier |
 |---|---|---|---|---|---|---|
@@ -44,7 +44,7 @@ We train on 2024 applications and evaluate on 2025 applications, rather than ran
 * **Performance slips slightly over time.** AUC falls about 0.012–0.014 from unseen 2024 rows to 2025 rows.
 * **Errors are uneven across groups.** At its chosen threshold, LightGBM wrongly flags 8.1% of approved Black applicants as denials, compared with 4.6% of approved White applicants. It also *under*-predicts the Black denial rate by 2.2 percentage points: the actual rate is 35.3% and the predicted rate is 33.1%. See notebook 04, section 6.
 
-## Related work
+### Related work
 
 **Mortgage denial and discrimination with HMDA data.**
 Munnell et al. (1996) is the classic study. Using HMDA data augmented with credit-file variables for Boston, they found that minority applicants were denied more often even after controlling for creditworthiness. Bhutta, Hizmo and Ringo (2025) revisit the question with confidential HMDA fields, including credit scores, and with lenders' automated underwriting recommendations. They find that underwriting variables explain most of the raw racial gap in denials, but a smaller residual gap remains.
@@ -82,7 +82,7 @@ The fairness audit is the most important caveat. Race is not a model input. Even
 * Pick decision thresholds using the actual costs of each type of error, instead of F1.
 * Test fairness-aware training methods, such as equalized-odds post-processing (Hardt et al., 2016).
 
-## References
+### References
 
 * Bartlett, R., Morse, A., Stanton, R., & Wallace, N. (2022). Consumer-lending discrimination in the FinTech era. *Journal of Financial Economics*, 143(1), 30–56.
 * Bhutta, N., Hizmo, A., & Ringo, D. (2025). How much does racial bias affect mortgage lending? Evidence from human and algorithmic credit decisions. *Journal of Finance*, 80(3), 1463–1496.
@@ -97,5 +97,5 @@ The fairness audit is the most important caveat. Race is not a model input. Even
 * Munnell, A. H., Tootell, G. M. B., Browne, L. E., & McEneaney, J. (1996). Mortgage lending in Boston: Interpreting HMDA data. *American Economic Review*, 86(1), 25–53.
 * Shwartz-Ziv, R., & Armon, A. (2022). Tabular data: Deep learning is not all you need. *Information Fusion*, 81, 84–90.
 
-## Presentation
+### Presentation
 https://docs.google.com/presentation/d/1m-7DQmrxtuRoOz5CMXmMLku3M6MskbkYmdpJidyMIgk/edit?slide=id.p#slide=id.p
