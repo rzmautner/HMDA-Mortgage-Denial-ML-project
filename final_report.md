@@ -98,4 +98,4 @@ The fairness audit is the most important caveat. Race is not a model input. Even
 * Shwartz-Ziv, R., & Armon, A. (2022). Tabular data: Deep learning is not all you need. *Information Fusion*, 81, 84–90.
 
 ### Presentation
-https://docs.google.com/presentation/d/1m-7DQmrxtuRoOz5CMXmMLku3M6MskbkYmdpJidyMIgk/edit?slide=id.p#slide=id.p
+[https://docs.google.com/presentation/d/1m-7DQmrxtuRoOz5CMXmMLku3M6MskbkYmdpJidyMIgk/edit?slide=id.p#slide=id.p](https://docs.google.com/presentation/d/1ejd8wXi-523U8UiWFuBn-ialJ7ELp6tbBvYJbqlfRC8/edit?slide=id.h77b435232f7d039c_0_0#slide=id.h77b435232f7d039c_0_0)
