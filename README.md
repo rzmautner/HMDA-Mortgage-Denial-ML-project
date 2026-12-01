@@ -115,6 +115,8 @@ Run them in order. Each one is saved with its outputs, so you can read the resul
 | `notebooks/01_eda.ipynb` | Nationwide EDA: geography, loan/borrower/credit features, lenders, leakage, protected attributes, feature importance (permutation + SHAP) | ~4 min |
 | `notebooks/02_feature_engineering.ipynb` | Column groups, engineered-feature checks, univariate signal (raw vs engineered), encoders, feature-group ablations | ~5 min |
 | `notebooks/03_model_selection.ipynb` | Benchmark of 7 models (train 2024 → test 2025), tabular deep learning (RealMLP, TabM), curves and calibration, threshold, training-size curve, fairness audit | ~45 min |
+| `notebooks/03b_model_finetuning.ipynb` | Hyperparameter search for logistic regression and LightGBM (tuning didn't beat LightGBM's defaults) | ~20 min |
+| `notebooks/04_evaluation_interpretation.ipynb` | Final models trained on all of 2024 and tested on all 9.4M 2025 applications: confidence intervals, segments, with/without lender ID, drivers, fairness by race/sex/state | ~15 min, ~16 GB RAM |
 
 Result tables are written to `reports/`.
 

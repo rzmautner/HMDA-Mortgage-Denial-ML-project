@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostClassifier
 from lightgbm import LGBMClassifier
+from sklearn.base import clone
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -116,7 +117,7 @@ def benchmark(models: dict, X_train, y_train, X_test, y_test, include_protected=
     """Fit each pipeline, score on the test set. Returns (results DataFrame, fitted pipelines)."""
     rows, fitted = [], {}
     for name, (est, kind) in models.items():
-        pipe = make_pipeline(est, kind, include_protected, drop)
+        pipe = make_pipeline(clone(est), kind, include_protected, drop)  # fresh copy: never refit a shared estimator
         t0 = time.perf_counter()
         pipe.fit(X_train, y_train)
         fit_s = time.perf_counter() - t0
@@ -132,6 +133,16 @@ def benchmark(models: dict, X_train, y_train, X_test, y_test, include_protected=
     return pd.DataFrame(rows).set_index("model"), fitted
 
 
+def wilson_ci(k, n, z: float = 1.96):
+    """95% Wilson score interval for a proportion k/n (works for small n and rates near 0)."""
+    k, n = np.asarray(k, float), np.asarray(n, float)
+    p = np.divide(k, n, out=np.full_like(k, np.nan), where=n > 0)
+    denom = 1 + z**2 / n
+    center = (p + z**2 / (2 * n)) / denom
+    half = z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denom
+    return center - half, center + half
+
+
 def group_metrics(y_true, p, groups: pd.Series, threshold: float = 0.5, min_n: int = 500) -> pd.DataFrame:
     """Per-group actual vs predicted denial rates, AUC, false positive/negative rates."""
     df = pd.DataFrame({"y": np.asarray(y_true), "p": np.asarray(p), "g": np.asarray(groups)})
@@ -141,6 +152,7 @@ def group_metrics(y_true, p, groups: pd.Series, threshold: float = 0.5, min_n: i
         if len(d) < min_n:
             continue
         neg, pos = d[d.y == 0], d[d.y == 1]
+        fpr_lo, fpr_hi = wilson_ci(neg.pred.sum(), len(neg))
         rows.append({
             "group": g, "n": len(d),
             "actual_denial_rate": d.y.mean(),
@@ -148,6 +160,7 @@ def group_metrics(y_true, p, groups: pd.Series, threshold: float = 0.5, min_n: i
             "flagged_rate": d.pred.mean(),
             "roc_auc": roc_auc_score(d.y, d.p) if d.y.nunique() == 2 else np.nan,
             "false_positive_rate": neg.pred.mean() if len(neg) else np.nan,
+            "fpr_ci_low": float(fpr_lo), "fpr_ci_high": float(fpr_hi),
             "false_negative_rate": 1 - pos.pred.mean() if len(pos) else np.nan,
         })
     return pd.DataFrame(rows).set_index("group").sort_values("n", ascending=False)
