@@ -2,7 +2,7 @@
 ## Team: Ryan Cohen, Rafael Mautner, Henry Olsen
 
 ### Dataset and why we chose it:
-We use the [HMDA loan-level snapshot files](https://ffiec.cfpb.gov/data-publication/snapshot-national-loan-level-dataset) published by the FFIEC/CFPB for 2024 and 2025, nationwide: about 22.5 million applications and roughly 100 columns after filtering to action codes 1–5.
+We use the [HMDA loan-level snapshot files](https://ffiec.cfpb.gov/data-publication/snapshot-national-loan-level-dataset) published by the FFIEC/CFPB for 2024 and 2025, nationwide: about 22.5 million applications and roughly 100 columns.
 
 We chose it for three reasons:
 - It is the largest public loan-level credit dataset in the US, so it is big enough for a fair comparison of linear models, gradient-boosted trees and tabular deep learning.
@@ -43,22 +43,23 @@ We train on 2024 applications and evaluate on 2025 applications, rather than ran
 * **The probabilities are well calibrated**, LightGBM's more closely than logistic regression's.
 * **Performance slips slightly over time.** AUC falls about 0.012–0.014 from unseen 2024 rows to 2025 rows.
 * **Errors are uneven across groups.** At its chosen threshold, LightGBM wrongly flags 8.1% of approved Black applicants as denials, compared with 4.6% of approved White applicants. It also *under*-predicts the Black denial rate by 2.2 percentage points: the actual rate is 35.3% and the predicted rate is 33.1%. See notebook 04, section 6.
+* **By state** (46 states with 1,000+ test applications; `reports/evaluation_by_state.csv`): the model ranks applicants equally well everywhere (AUC 0.88–0.92), but one national threshold gives high-denial states more false alarms. Approved applicants are wrongly flagged 10.1% of the time in Mississippi against 2.0% in Nebraska. This is the same base-rate effect as the racial gap. Most states are predicted within about 1 point of their actual denial rate; Virginia (20.6% actual vs 20.9% predicted) and North Carolina (23.2% vs 23.4%) are both close.
 
 ### Related work
 
-**Mortgage denial and discrimination with HMDA data.**
-Munnell et al. (1996) is the classic study. Using HMDA data augmented with credit-file variables for Boston, they found that minority applicants were denied more often even after controlling for creditworthiness. Bhutta, Hizmo and Ringo (2025) revisit the question with confidential HMDA fields, including credit scores, and with lenders' automated underwriting recommendations. They find that underwriting variables explain most of the raw racial gap in denials, but a smaller residual gap remains.
+A full literature review, with all references, is in our [supplementary literature review](https://docs.google.com/document/d/1rZnF9kFWbn2ul0r0h3VU7c1I2LhOA9_M12KnzoU7NOE/edit?tab=t.0). In brief:
 
-Our audit points in the same direction. Without race as an input, the model still under-predicts denial for Black, American Indian and Pacific Islander applicants by about 2 percentage points, so some of the gap is not explained by the public features. We cannot attribute that residual to bias, though. The public HMDA file omits credit scores, which is exactly the variable that explained much of the gap in Bhutta et al.
+* **Racial disparities in denials.** Munnell et al. (1996) found that minority applicants were denied more often even after controlling for creditworthiness. Bhutta, Hizmo and Ringo (2025), using confidential HMDA data with credit scores, find that underwriting variables explain most of the gap but not all of it. Our model also leaves a gap of about 2 points that the public data cannot explain.
+* **Machine learning in credit.** Flexible models consistently beat logistic regression (Lessmann et al., 2015), but Fuster et al. (2022) show that the gains are not shared equally across groups. We find the same pattern: LightGBM gains 0.07 AUC, yet wrongly flags approved Black applicants almost twice as often as approved White applicants.
+* **Trees versus deep learning.** Gradient-boosted trees usually beat deep learning on tabular data (Grinsztajn et al., 2022). Two recent architectures, RealMLP and TabM, did not beat LightGBM on our data.
+* **Fairness trade-offs.** When base rates differ between groups, a calibrated model cannot also have equal error rates (Chouldechova, 2017; Kleinberg et al., 2017). This explains the uneven error rates we see both by race and by state.
 
-**Machine learning versus linear models in credit.**
-Fuster, Goldsmith-Pinkham, Ramadorai and Walther (2022) show that more flexible ML models (random forests) predict mortgage default better than logit. They also find that the gains are unevenly distributed: Black and Hispanic borrowers are less likely to benefit. We see the same pattern for denial prediction. LightGBM improves AUC by 0.07 over logistic regression, yet its false-positive rate for Black applicants is still nearly twice that for White applicants. Bartlett, Morse, Stanton and Wallace (2022) find that algorithmic (FinTech) lenders reduce but do not remove pricing discrimination, which again suggests that better prediction does not automatically mean equal outcomes.
+**Where our project fits.** Unlike most prior work, we predict the lender's *decision* rather than borrower default, so our model learns how lenders behave. We also:
 
-**Trees versus deep learning on tabular data.**
-Grinsztajn, Oyallon and Varoquaux (2022) and Shwartz-Ziv and Armon (2022) find that gradient-boosted trees usually match or beat deep learning on tabular data. We tested two recent tabular deep-learning models designed to close that gap, RealMLP (Holzmüller et al., 2024) and TabM (Gorishniy et al., 2025). Both trailed LightGBM (Ke et al., 2017) by about 0.013 AUC and took over ten times longer to train, consistent with those benchmarks. One caveat: we trained the deep-learning models on a smaller 200k-row sample because of compute limits.
-
-**Leakage and interpretation.**
-Kaufman et al. (2012) describe how fields recorded after the outcome inflate performance. HMDA's denial-reason and pricing fields are a textbook case, which is why we exclude them. We explain predictions with permutation importance and SHAP (Lundberg & Lee, 2017). Hardt, Price and Srebro (2016) motivate comparing error rates across groups (equalized odds), rather than accuracy alone, in our fairness audit.
+* use only public data;
+* cover every 2024–2025 application nationwide;
+* test on a future year;
+* compare results across all states.
 
 ## Conclusion
 
@@ -82,10 +83,14 @@ The fairness audit is the most important caveat. Race is not a model input. Even
 * Pick decision thresholds using the actual costs of each type of error, instead of F1.
 * Test fairness-aware training methods, such as equalized-odds post-processing (Hardt et al., 2016).
 
+### Presentation
+[https://docs.google.com/presentation/d/1ejd8wXi-523U8UiWFuBn-ialJ7ELp6tbBvYJbqlfRC8/edit?slide=id.h77b435232f7d039c_0_0#slide=id.h77b435232f7d039c_0_0](https://docs.google.com/presentation/d/1ejd8wXi-523U8UiWFuBn-ialJ7ELp6tbBvYJbqlfRC8/edit?slide=id.h77b435232f7d039c_0_0#slide=id.h77b435232f7d039c_0_0)
+
 ### References
 
 * Bartlett, R., Morse, A., Stanton, R., & Wallace, N. (2022). Consumer-lending discrimination in the FinTech era. *Journal of Financial Economics*, 143(1), 30–56.
 * Bhutta, N., Hizmo, A., & Ringo, D. (2025). How much does racial bias affect mortgage lending? Evidence from human and algorithmic credit decisions. *Journal of Finance*, 80(3), 1463–1496.
+* Chouldechova, A. (2017). Fair prediction with disparate impact: A study of bias in recidivism prediction instruments. *Big Data*, 5(2), 153–163.
 * Fuster, A., Goldsmith-Pinkham, P., Ramadorai, T., & Walther, A. (2022). Predictably unequal? The effects of machine learning on credit markets. *Journal of Finance*, 77(1), 5–47.
 * Gorishniy, Y., Kotelnikov, A., & Babenko, A. (2025). TabM: Advancing tabular deep learning with parameter-efficient ensembling. *ICLR 2025*.
 * Grinsztajn, L., Oyallon, E., & Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? *NeurIPS 2022 Datasets and Benchmarks*.
@@ -93,9 +98,8 @@ The fairness audit is the most important caveat. Race is not a model input. Even
 * Holzmüller, D., Grinsztajn, L., & Steinwart, I. (2024). Better by default: Strong pre-tuned MLPs and boosted trees on tabular data. *NeurIPS 2024*.
 * Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4).
 * Ke, G., Meng, Q., Finley, T., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. *NeurIPS 2017*.
+* Kleinberg, J., Mullainathan, S., & Raghavan, M. (2017). Inherent trade-offs in the fair determination of risk scores. *Proceedings of ITCS 2017*.
+* Lessmann, S., Baesens, B., Seow, H.-V., & Thomas, L. C. (2015). Benchmarking state-of-the-art classification algorithms for credit scoring: An update of research. *European Journal of Operational Research*, 247(1), 124–136.
 * Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. *NeurIPS 2017*.
 * Munnell, A. H., Tootell, G. M. B., Browne, L. E., & McEneaney, J. (1996). Mortgage lending in Boston: Interpreting HMDA data. *American Economic Review*, 86(1), 25–53.
 * Shwartz-Ziv, R., & Armon, A. (2022). Tabular data: Deep learning is not all you need. *Information Fusion*, 81, 84–90.
-
-### Presentation
-[https://docs.google.com/presentation/d/1m-7DQmrxtuRoOz5CMXmMLku3M6MskbkYmdpJidyMIgk/edit?slide=id.p#slide=id.p](https://docs.google.com/presentation/d/1ejd8wXi-523U8UiWFuBn-ialJ7ELp6tbBvYJbqlfRC8/edit?slide=id.h77b435232f7d039c_0_0#slide=id.h77b435232f7d039c_0_0)
