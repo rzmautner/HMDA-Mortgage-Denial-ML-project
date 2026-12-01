@@ -22,7 +22,8 @@ We also derived additional features from these inputs, including log income, the
 
 ### Excluded variables
 
-* **Protected attributes** (credit card score, race, ethnicity, sex and age). Fair-lending law prohibits their use in credit decisions, so they are excluded from the model. They are retained solely to audit whether prediction errors are distributed unevenly across groups.
+* **Credit Score** Although lenders report applicants' credit scores under HMDA, the CFPB removes this field from the public loan-level data to protect applicant privacy, so it was not available to us. This is the most significant omission in our feature set: credit scores are a primary input to underwriting decisions, and prior work using the confidential HMDA data (Bhutta et al., 2025) finds that they account for a substantial share of observed differences in denial rates. Its absence likely limits our model's accuracy and means some of the variation we cannot explain may reflect creditworthiness rather than other factors.
+* **Protected attributes** (race, ethnicity, sex and age). Fair-lending law prohibits their use in credit decisions, so they are excluded from the model. They are retained solely to audit whether prediction errors are distributed unevenly across groups.
 * **Post-decision fields**, including denial reasons, interest rates and fees. These are recorded only after the outcome is known; interest rates exist only for approved loans, and denial reasons only for denied ones. Their inclusion would therefore constitute target leakage. A model trained on these fields alone attains an AUC of 0.994 (notebook 01, section 7), which illustrates the degree of leakage rather than any genuine predictive ability.
 
 ### Evaluation design
